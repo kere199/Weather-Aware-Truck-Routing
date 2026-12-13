@@ -1,0 +1,271 @@
+/* ---------- results ---------- */
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Risk chip: color plus the word, never color alone */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge--low {
+  background: rgb(var(--risk-low));
+  color: #14181b;
+}
+.badge--moderate {
+  background: rgb(var(--risk-moderate));
+  color: #14181b;
+}
+.badge--high {
+  background: rgb(var(--risk-high));
+  color: #14181b;
+}
+.badge--severe {
+  background: rgb(var(--risk-severe));
+}
+.badge--no_travel {
+  background: rgb(var(--risk-no-travel));
+}
+.badge--unknown {
+  background: rgb(var(--risk-unknown));
+  color: var(--ink);
+}
+
+/* Route identity: letter badge */
+.badge-route {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-route.is-selected {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.pill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.pill--ok {
+  background: #dcfce7;
+  color: var(--ok);
+}
+
+/* Recommendation: the decision first, the reasoning on demand */
+.banner {
+  padding: 14px 16px;
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+.banner--ok {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+.banner--warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.banner--danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.banner__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.banner__lead {
+  font-size: 18px;
+  line-height: 24px;
+}
+.banner__why {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.banner ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.banner__warnings {
+  color: var(--warn);
+}
+.banner__how {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.banner__how summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.banner__how p {
+  margin: 6px 0 0;
+}
+
+/* Route cards */
+.route-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.route-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.route-card:hover {
+  border-color: #cbd5e1;
+}
+.route-card.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.route-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.route-card__head .badge {
+  margin-left: auto;
+}
+.route-card__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.route-card__via {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.route-card__risk {
+  margin: -2px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.route-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.route-card__metrics dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+.route-card__metrics dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.route-card__metrics dd.delta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.route-card__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+/* Risk along the route, on the shared scale */
+.ribbon {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+.ribbon span + span {
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.6);
+}
+
+/* Checkpoint table */
+.checkpoints summary {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.table-scroll {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.checkpoints table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.checkpoints th {
+  position: sticky;
+  top: 0;
+  padding: 6px 4px;
+  vertical-align: top;
+  background: #f1f5f9;
+  font-weight: 600;
+  text-align: left;
+}
+.checkpoints th small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.checkpoints td {
+  padding: 5px 4px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.checkpoints :is(th, td):first-child {
+  padding-left: 8px;
+}
+.checkpoints tbody tr {
+  cursor: pointer;
+}
+.checkpoints tbody tr:hover,
+.checkpoints tbody tr.is-active {
+  background: #eff6ff;
+}

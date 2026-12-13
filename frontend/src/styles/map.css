@@ -1,0 +1,269 @@
+/* ---------- map overlays ----------
+ * Stacking inside the map: deck.gl canvas (1) < weather animation (2) < markers (3)
+ * < popups and map controls (4) < the app's own floating panels (5). */
+#deckgl-overlay {
+  z-index: 1;
+}
+.weather-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.maplibregl-marker {
+  z-index: 3;
+}
+.maplibregl-popup,
+.maplibregl-ctrl-top-right {
+  z-index: 4;
+}
+
+.map-busy {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  transform: translateX(-50%);
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Origin / destination pins */
+.pin {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  transform: rotate(-45deg);
+}
+.pin > * {
+  transform: rotate(45deg);
+}
+.pin--origin {
+  background: var(--ink);
+}
+.pin--dest {
+  background: var(--accent);
+}
+
+/* A/B/C labels on the map */
+.route-tag {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.route-tag.is-selected {
+  border-color: #fff;
+  background: var(--ink);
+  color: #fff;
+}
+
+/* The truck at the timeline position: arrow = heading while driving, pause = rest stop */
+.truck {
+  line-height: 0;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.4));
+}
+.truck circle {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.truck path {
+  fill: #fff;
+  stroke: #fff;
+}
+.truck--stopped circle {
+  fill: var(--ink);
+}
+.truck--not_departed,
+.truck--arrived {
+  opacity: 0.6;
+}
+
+/* Pulsing ring on Severe and No-Travel checkpoints */
+.pulse {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  animation: pulse 1.6s ease-out infinite;
+}
+.pulse--severe {
+  --pulse: var(--risk-severe);
+}
+.pulse--no_travel {
+  --pulse: var(--risk-no-travel);
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--pulse) / 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(var(--pulse) / 0);
+  }
+}
+
+/* Checkpoint popup and the map-click picker */
+.popup {
+  min-width: 200px;
+  font-size: 12px;
+}
+.popup__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.popup dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 6px 0;
+}
+.popup dt {
+  color: var(--muted);
+}
+.popup dd {
+  margin: 0;
+}
+.popup__why {
+  margin: 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+  font-size: 12px;
+}
+.pick p {
+  margin: 0;
+}
+
+/* Layers popover (top right of the map) */
+.layers {
+  position: absolute;
+  top: 10px;
+  right: 52px;
+  z-index: 5;
+}
+.layers__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.layers__panel {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 290px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.layers__panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layers__panel legend {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.layers__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.layers__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 11px;
+}
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.legend__swatch--clear {
+  opacity: 0.35;
+}
+.legend__swatch--unknown {
+  background: repeating-linear-gradient(135deg, rgb(100 116 139 / 0.6) 0 2px, transparent 2px 4px);
+}

@@ -1,0 +1,106 @@
+/* ---------- timeline dock ---------- */
+.forecast {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(880px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  transform: translateX(-50%);
+}
+.forecast__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.forecast__slider {
+  flex: 1;
+  min-width: 0;
+}
+.forecast__time {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forecast__time .badge {
+  vertical-align: 1px;
+}
+.forecast__error {
+  color: var(--danger);
+}
+.forecast__slider input[type='range'] {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--ink);
+}
+/* Labels sit at their true position on the slider (inset like the trip strip). */
+.forecast__ticks {
+  position: relative;
+  height: 14px;
+  margin: 0 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.forecast__ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.forecast__ticks span:first-child {
+  transform: none;
+}
+
+/* The selected route on the slider's time scale */
+.trip-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+/* Inset by half the range thumb so 0 h and 48 h line up with the thumb center. */
+.trip-strip__track {
+  position: relative;
+  height: 8px;
+  margin: 0 8px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.trip-strip__risk {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.trip-strip__risk:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.trip-strip__stop {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(45deg, rgb(15 23 42 / 0.75) 0 2px, rgb(255 255 255 / 0.55) 2px 4px);
+}
+.trip-strip__arrival {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.trip-strip__label {
+  margin: 0 8px;
+  color: var(--ink-2);
+  font-size: 11px;
+}

@@ -1,0 +1,14 @@
+/*
+ * Styles, from general to specific. The order matters: later files override earlier ones.
+ * Color on the map and in chips means risk only; routes are told apart by letter badges.
+ */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/buttons.css';
+@import './styles/trip-form.css';
+@import './styles/results.css';
+@import './styles/map.css';
+@import './styles/timeline.css';
+@import './styles/states.css';
+@import './styles/responsive.css';

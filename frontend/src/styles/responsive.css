@@ -1,0 +1,79 @@
+/* ---------- tablets & phones: map, then the dock below it, then form and results ---------- */
+@media (max-width: 900px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .map-area {
+    display: flex;
+    flex-direction: column;
+    order: 1;
+  }
+  .map-canvas {
+    position: relative;
+    inset: auto;
+    height: 58vh;
+    height: 58dvh;
+    min-height: 320px;
+  }
+  /* Before the first plan the form is what matters; the map leads once it has a trip to show. */
+  .app:not(.has-plan) .sidebar {
+    order: 0;
+  }
+  .sidebar {
+    order: 2;
+    overflow: visible;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+  .forecast {
+    position: static;
+    width: auto;
+    margin: 8px;
+    border-radius: 10px;
+    transform: none;
+  }
+  .forecast__row {
+    flex-wrap: wrap;
+  }
+  .forecast__slider {
+    flex-basis: calc(100% - 50px);
+  }
+  .forecast__time {
+    white-space: normal;
+  }
+  .map-busy {
+    top: 8px;
+    max-width: calc(100% - 24px);
+    font-size: 12px;
+  }
+  .field-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* Comfortable touch targets */
+  .field input,
+  .departure input,
+  .btn-primary {
+    height: 44px;
+  }
+  .segmented label {
+    padding: 10px 14px;
+  }
+  .route-tag {
+    width: 30px;
+    height: 30px;
+  }
+  .forecast__slider input[type='range'] {
+    height: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar__header p {
+    display: none;
+  }
+}

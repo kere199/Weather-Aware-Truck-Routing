@@ -1,0 +1,24 @@
+/* ---------- states ---------- */
+/* Results kept on screen while inputs differ or a new plan loads */
+.results.is-outdated > :not(.notice) {
+  opacity: 0.5;
+  transition: opacity 150ms;
+}
+.map-area.is-outdated #deckgl-overlay,
+.map-area.is-outdated .weather-fx,
+.map-area.is-outdated .route-tag,
+.map-area.is-outdated .truck,
+.map-area.is-outdated .pulse {
+  opacity: 0.4;
+  transition: opacity 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+  .pulse {
+    animation: none;
+    box-shadow: 0 0 0 4px rgb(var(--pulse) / 0.45);
+  }
+}

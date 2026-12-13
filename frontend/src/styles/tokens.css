@@ -1,0 +1,40 @@
+/* ---------- tokens ---------- */
+:root {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-strong: #8b9399;
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6ecfb;
+  --ok: #15803d;
+  --warn: #92400e;
+  --danger: #b91c1c;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 16px rgb(15 23 42 / 0.08);
+  --sidebar-w: 380px;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Risk scale (same values as RISK_COLORS in lib/risk.ts) */
+  --risk-low: 143 205 161;
+  --risk-moderate: 240 180 41;
+  --risk-high: 228 111 35;
+  --risk-severe: 198 47 40;
+  --risk-no-travel: 70 18 92;
+  --risk-unknown: 148 163 184;
+
+  font-family:
+    'IBM Plex Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
