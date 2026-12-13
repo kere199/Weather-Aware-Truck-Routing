@@ -1,0 +1,28 @@
+# Render Blueprint: one Docker web service + one private Redis (Key Value) instance.
+services:
+  - type: web
+    name: weather-truck-routing
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ORS_API_KEY
+        sync: false # entered once in the Render dashboard; never committed
+      - key: NUM_PROXIES
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: weather-truck-routing-cache
+          property: connectionString
+
+  - type: keyvalue
+    name: weather-truck-routing-cache
+    plan: free
+    maxmemoryPolicy: allkeys-lru # evict old forecasts instead of failing writes
+    ipAllowList: [] # internal connections only

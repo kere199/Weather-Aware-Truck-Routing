@@ -1,0 +1,17 @@
+# Production-like local run: the real image + Redis. `make docker`, then http://localhost:8000
+services:
+  app:
+    build: .
+    ports: ["${HOST_PORT:-8000}:8000"]
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_SECRET_KEY: local-docker-only-secret-key-0123456789abcdef
+      # Local HTTP only: disable the HTTPS redirect that production enforces.
+      DJANGO_SECURE_SSL_REDIRECT: "false"
+    depends_on: [redis]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
