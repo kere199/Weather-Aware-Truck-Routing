@@ -241,16 +241,16 @@ wheels = [
 
 [[package]]
 name = "django"
-version = "5.2.20"
+version = "6.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asgiref" },
     { name = "sqlparse" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f3/8d/6acf296dc3bbc421d0f6b763aea6921083ae531e1c9a2b6840c1c8f3ce21/django-5.2.20.tar.gz", hash = "sha256:37a2895b4039ad388ffc8fb62603aba497b0c2fe884eb40ead3e8ad7a3ccad57", size = 10975285, upload-time = "2026-12-02T12:55:10.943Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/24/ee/343918ea09635e6971a2ade48e3d5faf44a2fc26d5b2afc83aa818b66ecd/django-6.1.4.tar.gz", hash = "sha256:15426d60693e8d1cdeb73cbbb776a2222a6953cf9e16de32e303bd9581e3cbef", size = 11335413, upload-time = "2026-12-02T12:54:18.173Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/57/23/f91e3911198229e639be6984c690dba7aef21c05f72390ebc5d517c01f8b/django-5.2.20-py3-none-any.whl", hash = "sha256:3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0", size = 8320051, upload-time = "2026-12-02T12:55:05.219Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/fa/9d178231a76bcfbf70335e39dabdb7ab78ab31ed8b88592c2e984fc7f506/django-6.1.4-py3-none-any.whl", hash = "sha256:941282c664a01ab88c5d895c53ddcd30bb171df880a8f21cae526823ee6ce57b", size = 8440762, upload-time = "2026-12-02T12:54:11.868Z" },
 ]
 
 [[package]]
@@ -413,6 +413,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "sortedcontainers" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/84/03/16a8dd4c793dd00549a1eb734c260ce38867fea767beeda7389374848294/hypothesis-6.173.0.tar.gz", hash = "sha256:86db33ebee4ff82b255d0c14b8d1e3d9206e23f3d30293dcb33b4adf1b6bf391", size = 830875, upload-time = "2026-12-11T10:28:10.407Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/05/8f/9844df3c785670afa0bac7ccd8abcb378cdc314b46ebb942f3b5e02f8960/hypothesis-6.173.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:013d2feb07583bd6b982bab207f4228018df3e0c238b268d36aebbb5d2bf6b52", size = 1127668, upload-time = "2026-12-11T10:26:49.312Z" },
     { url = "https://files.pythonhosted.org/packages/f6/aa/d91b9774cf09d12e04889fe40e380b44a6a49211978bc6710bfcf48c1f44/hypothesis-6.173.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:c027ecd41880c545c6270165b62f9dc30f9236ffe165b1b245ac9ac9359afcb6", size = 1122903, upload-time = "2026-12-11T10:27:26.005Z" },
@@ -458,6 +459,7 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/26/89/d8d48b0e7dd8f3a079388ab9e94a608202fcf3dcb306801a96d17114114b/hypothesis-6.173.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:50b6070831955340f6737c80343b7090a414e20cb605d03d05ad1023f5e919d2", size = 1119722, upload-time = "2026-12-11T10:27:57.387Z" },
     { url = "https://files.pythonhosted.org/packages/9c/c9/e864470108e86c8e553ec4525600a64049e4ed4f6199d06135773ef2d1fd/hypothesis-6.173.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:141785586c783127d1967e25d8bc281f07779effbaaf2e8f2b53a054581e990f", size = 1451168, upload-time = "2026-12-11T10:26:40.317Z" },
     { url = "https://files.pythonhosted.org/packages/6c/95/dab48f6e9be5c6980805bb0869931d708076283d14730b7f42dff71e4551/hypothesis-6.173.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:131152c8ebedbfb9f996bdb8bc09cce8562d03f9bc0486ac99201291171c78c8", size = 1494971, upload-time = "2026-12-11T10:28:02.382Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/97/d2cb385f1d11466b7a9765f195d1ec1671ebdaad002171a8d5a5ffbb385f/hypothesis-6.173.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:92364c5cb6d0a9b7e6ede5a5d1f70ce446d70dc0af4986275b7a028e4582e3f5", size = 1626186, upload-time = "2026-12-11T10:28:09.265Z" },
     { url = "https://files.pythonhosted.org/packages/03/1b/f784d7245a6baa12f863041be80bb70e246308e1f379b8a04217e9bae46f/hypothesis-6.173.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:04b7194127379d166fb1610e5397b29890bf729f305e8f71fcca4b96f3c78191", size = 1660595, upload-time = "2026-12-11T10:26:36.653Z" },
     { url = "https://files.pythonhosted.org/packages/da/58/1d6806aff5df4699391674bb42d693bcf52d191e09332a94bf43eb10c515/hypothesis-6.173.0-cp314-cp314t-win_amd64.whl", hash = "sha256:8ec260da657e6dca8b7d0732a8f4aff349c68f39e2b7f25be1f1ca42c2f5b4b6", size = 1018196, upload-time = "2026-12-11T10:27:22.036Z" },
     { url = "https://files.pythonhosted.org/packages/d9/36/4bc606a9ff9625f231df1954da9e858feea43cd8add4211a6bdaeda58e70/hypothesis-6.173.0-cp315-abi3.abi3t-macosx_10_12_x86_64.whl", hash = "sha256:cfec1878080da33e6c5730a3fa5e22679689930e2bfffb56e78a86a691763d43", size = 1127215, upload-time = "2026-12-11T10:27:39.172Z" },
@@ -1191,7 +1193,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "django", specifier = ">=5.1,<5.3" },
+    { name = "django", specifier = ">=5.1,<6.2" },
     { name = "django-csp", specifier = ">=4.0" },
     { name = "django-environ", specifier = ">=0.14.0" },
     { name = "django-redis", specifier = ">=7.0.0" },
