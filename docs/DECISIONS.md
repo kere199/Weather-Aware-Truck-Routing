@@ -61,7 +61,7 @@ A checkpoint whose ETA is beyond the forecast horizon, or whose known factors ar
 
 ## D8 — Recommendation adds "No Travel miles" as the first criterion
 
-Ranking by Severe miles → High miles → average risk → time says nothing about No Travel. A No-Travel segment is strictly worse than Severe, so the ranking is: No-Travel miles → forecast coverage (D19) → Severe miles → High miles → average risk → travel time. Values are rounded (0.1 mi, 0.05 risk, 1 s) before comparison. The 0.05 step for average risk equals 5 % of the route being one level higher, and only full steps count; with a finer one, 10 Moderate miles in 2,000 decided against a route 4 hours faster. If every route contains No-Travel miles, the status is `no_safe_route` and the UI suggests a later departure.
+Ranking by Severe miles → High miles → average risk → time says nothing about No Travel. A No-Travel segment is strictly worse than Severe, so the ranking is: No-Travel miles → forecast coverage (D19) → Severe miles → High miles → average risk → travel time. Values are rounded (0.1 mi, 0.001 risk, 1 s) before comparison. Average risks within 0.05 of the lowest count as equal, and the fastest of those routes wins. That is the effect of 5 % of the route being one level higher; without this, 10 Moderate miles in 2,000 decided against a route 4 hours faster. If every route contains No-Travel miles, the status is `no_safe_route` and the UI suggests a later departure.
 
 ## D9 — Truck ETA: truck speed cap + simplified Hours-of-Service
 

@@ -92,7 +92,7 @@ Routes are ranked lexicographically by:
 2. **Forecast coverage**: routes with more than 10 % of their length lacking a forecast come after the others
 3. Severe miles
 4. High miles
-5. Distance-weighted average risk (Low = 0 … No Travel = 4), compared in full steps of 0.05 so that a few Moderate miles on a long trip do not cost hours
+5. Distance-weighted average risk (Low = 0 … No Travel = 4), where routes within 0.05 of the lowest count as equal, so that a few Moderate miles on a long trip do not cost hours
 6. Total travel time, including stops
 
 Miles per level come from each checkpoint's **represented segment**: the road from the midpoint with the previous checkpoint to the midpoint with the next. The segments tile the route exactly, so the miles always sum to the route length; a property test checks this. Values are rounded before comparison so float noise never decides. If every route crosses No-Travel conditions, the app says so and suggests a later departure.
@@ -159,7 +159,7 @@ Production-like run (the real Docker image + Redis): `make docker`, then open ht
 ## Tests & quality
 
 ```bash
-make test    # backend: 181 tests (pytest + Hypothesis), frontend: 80 (Vitest + Testing Library)
+make test    # backend: 182 tests (pytest + Hypothesis), frontend: 80 (Vitest + Testing Library)
 make lint    # ruff, ruff format, mypy --strict, oxlint, prettier, tsc --strict
 ```
 

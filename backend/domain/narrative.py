@@ -13,7 +13,14 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from .models import AssessedCheckpoint, Factor, RiskLevel, RouteStats
-from .recommend import CRITERIA, Criterion, Recommendation, RecommendationStatus, fmt_duration
+from .recommend import (
+    CRITERIA,
+    Recommendation,
+    RecommendationStatus,
+    deciding_criterion,
+    fmt_duration,
+    similar_average,
+)
 from .timezones import timezone_at
 from .units import m_to_miles
 
@@ -91,13 +98,6 @@ def describe_stretch(route_id: str, s: Stretch) -> str:
     what = f"{LEVEL_NAMES[s.level]} {FACTOR_NAMES[s.factor]}" if s.factor else LEVEL_NAMES[s.level]
     span = f"miles {m_to_miles(s.from_m):.0f}-{m_to_miles(s.to_m):.0f}"
     return f"{what} on Route {route_id} ({span}, {fmt_window(s)})"
-
-
-def deciding_criterion(best: RouteStats, other: RouteStats) -> Criterion | None:
-    for c in CRITERIA:
-        if c.value(best) != c.value(other):
-            return c
-    return None
 
 
 def _time_tradeoff(best: RouteStats, other: RouteStats, other_id: str) -> str:
@@ -200,7 +200,8 @@ def decide(
 
 
 def _same_risk(a: RouteStats, b: RouteStats) -> bool:
-    return all(c.value(a) == c.value(b) for c in CRITERIA if c.key != "total_s")
+    hazards = (c for c in CRITERIA if c.key not in ("avg_risk", "total_s"))
+    return similar_average(a, b) and all(c.value(a) == c.value(b) for c in hazards)
 
 
 def _is_low(s: RouteStats) -> bool:

@@ -130,11 +130,21 @@ def test_negligible_risk_difference_leaves_the_decision_to_time() -> None:
     assert recommend([("A", slow), ("B", fast)]).route_id == "B"
 
 
-def test_less_than_one_step_of_average_risk_is_not_a_reason_to_drive_longer() -> None:
-    short_moderate_stretch = stats(moderate=4, low=96, hours=15)  # average 0.04
-    assert recommend([("A", stats(hours=16)), ("B", short_moderate_stretch)]).route_id == "B"
-    longer = stats(moderate=5, low=95, hours=15)  # average 0.05: a full step
-    assert recommend([("A", stats(hours=16)), ("B", longer)]).route_id == "A"
+def test_similar_average_risk_leaves_the_decision_to_time() -> None:
+    mild = stats(moderate=9, low=91, hours=16)  # average 0.09
+    for moderate in (4, 10, 13):  # 0.04, 0.10 and 0.13 are all within 0.05 of it
+        faster = stats(moderate=moderate, low=100 - moderate, hours=15)
+        assert recommend([("A", mild), ("B", faster)]).route_id == "B"
+    clearly_worse = stats(moderate=14, low=86, hours=15)
+    assert recommend([("A", mild), ("B", clearly_worse)]).route_id == "A"
+
+
+def test_small_differences_do_not_add_up_to_a_big_one() -> None:
+    """B is close to A, and C is close to B, but C is clearly worse than A."""
+    a, b, c = (stats(moderate=m, low=100 - m, hours=h) for m, h in ((0, 12), (4, 11), (8, 10)))
+    rec = recommend([("A", a), ("B", b), ("C", c)])
+    assert rec.ranking == ("B", "A", "C")
+    assert "average risk: 0.04 vs 0.08" in rec.reasons[1]
 
 
 def test_explanation_names_deciding_criterion_and_time_tradeoff() -> None:

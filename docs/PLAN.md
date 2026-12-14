@@ -582,7 +582,7 @@ T7.* last
 | Route labels from the directions' road names | Long Interstate stretches are unnamed there | Names sampled along the route with the road lookup (D1) |
 | Any missing weather value → UNKNOWN | Hid known hazards: 60 mph wind became "unknown" when snow was missing | Known hazards count; only "Low as far as known" is UNKNOWN (D7) |
 | Ranking: No Travel → Severe → High → average → time, warning above 20 % unknown | A route without a forecast could win | Forecast coverage (10 % limit) is the second criterion; `unverified` status (D19) |
-| Average risk compared to 0.001 | A few Moderate miles outweighed hours of driving | Compared in steps of 0.05 (D8) |
+| Average risk compared to 0.001 | A few Moderate miles outweighed hours of driving | Averages within 0.05 count as equal (D8) |
 | Forecasts cached per hour, ≤ 500 heatmap cells | One long trip could exceed the per-minute quota | 3-hour cache with fallback, ≤ 300 cells, shared lattice (D20) |
 | Slider fixed at 0–48 h, 49 frames | Long trips never reached the destination | Extends to the latest arrival, at most 96 h (D18) |
 | `datetime-local` departure in the browser's zone | Awkward picker, ambiguous zone | Typed date and 24-hour time in the origin's zone (D11) |

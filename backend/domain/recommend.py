@@ -15,9 +15,9 @@ from enum import StrEnum
 
 from .models import RouteStats
 
-# Average risk is compared in full steps of 0.05, i.e. 5% of the route one level higher. Less
-# than that is within forecast error and leaves the decision to travel time.
-AVG_RISK_STEP = 0.05
+# Average risks closer than this count as equal, and travel time decides. It is the effect of 5%
+# of the route being one level higher, which is within forecast error.
+AVG_RISK_TOLERANCE = 0.05
 
 
 class RecommendationStatus(StrEnum):
@@ -45,11 +45,8 @@ def fmt_duration(seconds: float) -> str:
     return f"{h}h {m:02d}m" if h else f"{m}m"
 
 
-def _avg_risk_step(stats: RouteStats) -> float:
-    if stats.avg_risk is None:
-        return math.inf
-    steps = math.floor(round(stats.avg_risk / AVG_RISK_STEP, 6))  # rounding absorbs float noise
-    return round(steps * AVG_RISK_STEP, 2)
+def _avg_risk(stats: RouteStats) -> float:
+    return math.inf if stats.avg_risk is None else round(stats.avg_risk, 3)
 
 
 # Ordered: earlier criteria dominate later ones. Values are rounded so float noise never
@@ -82,7 +79,7 @@ CRITERIA: tuple[Criterion, ...] = (
     Criterion(
         "avg_risk",
         "average risk",
-        _avg_risk_step,
+        _avg_risk,
         lambda v: "unknown" if math.isinf(v) else f"{v:.2f}",
     ),
     Criterion("total_s", "travel time", lambda s: round(s.total_s), fmt_duration),
@@ -98,15 +95,41 @@ class Recommendation:
     warnings: tuple[str, ...]
 
 
-def sort_key(stats: RouteStats) -> tuple[float, ...]:
-    return tuple(c.value(stats) for c in CRITERIA)
+def similar_average(a: RouteStats, b: RouteStats) -> bool:
+    ra, rb = _avg_risk(a), _avg_risk(b)
+    return ra == rb or round(abs(ra - rb), 6) < AVG_RISK_TOLERANCE
+
+
+def deciding_criterion(best: RouteStats, other: RouteStats) -> Criterion | None:
+    """What puts `best` ahead of `other`; None if nothing separates them."""
+    for c in CRITERIA:
+        if c.value(best) == c.value(other):
+            continue
+        # A slightly different average matters only for a route that is not also the faster one.
+        if c.key == "avg_risk" and similar_average(best, other) and best.total_s <= other.total_s:
+            continue
+        return c
+    return None
+
+
+def _best_of(routes: Sequence[tuple[str, RouteStats]]) -> tuple[str, RouteStats]:
+    """First by the hazard criteria, then the fastest of those with about the lowest average."""
+    hazards = [c for c in CRITERIA if c.key not in ("avg_risk", "total_s")]
+    least = min(tuple(c.value(s) for c in hazards) for _, s in routes)
+    tied = [r for r in routes if tuple(c.value(r[1]) for c in hazards) == least]
+    mildest = min(tied, key=lambda r: _avg_risk(r[1]))
+    similar = [r for r in tied if similar_average(r[1], mildest[1])]
+    return min(similar, key=lambda r: (round(r[1].total_s), _avg_risk(r[1])))
 
 
 def recommend(routes: Sequence[tuple[str, RouteStats]]) -> Recommendation:
-    """Rank routes lexicographically by CRITERIA. Ties keep the provider's order (stable sort)."""
+    """Rank the routes by CRITERIA. Full ties keep the provider's order."""
     if not routes:
         raise ValueError("no routes to rank")
-    ranked = sorted(routes, key=lambda r: sort_key(r[1]))
+    remaining, ranked = list(routes), []
+    while remaining:
+        ranked.append(_best_of(remaining))
+        remaining.remove(ranked[-1])
     best_id, best = ranked[0]
 
     status = RecommendationStatus.OK
@@ -139,17 +162,15 @@ def recommend(routes: Sequence[tuple[str, RouteStats]]) -> Recommendation:
 
 def _explain(best_id: str, best: RouteStats, other_id: str, other: RouteStats) -> str:
     """Name the first criterion that separates the winner from another route."""
-    for c in CRITERIA:
-        b, o = c.value(best), c.value(other)
-        if b == o:
-            continue
-        text = (
-            f"Route {best_id} beats Route {other_id} on {c.label}: "
-            f"{c.describe(b)} vs {c.describe(o)}"
-        )
-        if c.key != "total_s":
-            dt = best.total_s - other.total_s
-            if abs(dt) >= 60:
-                text += f" ({fmt_duration(dt)} {'longer' if dt > 0 else 'shorter'})"
-        return text + "."
-    return f"Route {best_id} and Route {other_id} are equivalent on every criterion."
+    c = deciding_criterion(best, other)
+    if c is None:
+        return f"Route {best_id} and Route {other_id} are equivalent on every criterion."
+    text = (
+        f"Route {best_id} beats Route {other_id} on {c.label}: "
+        f"{c.describe(c.value(best))} vs {c.describe(c.value(other))}"
+    )
+    if c.key != "total_s":
+        dt = best.total_s - other.total_s
+        if abs(dt) >= 60:
+            text += f" ({fmt_duration(dt)} {'longer' if dt > 0 else 'shorter'})"
+    return text + "."
