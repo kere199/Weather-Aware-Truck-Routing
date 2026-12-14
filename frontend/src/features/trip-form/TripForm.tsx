@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react'
 
 import type { TripPlanRequest } from '../../api/types'
-import { soonInput, tomorrowAtInput, zoneAbbreviation } from '../../lib/time'
+import { zoneAbbreviation } from '../../lib/time'
 import { buildTripRequest, departureZone, MAX_LOAD_LB, windRuleFor } from '../../lib/trip'
 import { draftSnapshot, INTERVALS, type TripDraft, useDraft } from '../../store/draft'
 import { DepartureInput } from './DepartureInput'
@@ -13,7 +13,7 @@ interface Props {
   mode: 'plan' | 'update'
   onSubmit: (request: TripPlanRequest, draft: TripDraft, departureMoved: boolean) => void
   onNewTrip: () => void
-  /** Present when the form was opened from the trip summary and can fold back into it. */
+  /** Present while the shown results still match the form: submitting then just closes it. */
   onCollapse?: () => void
 }
 
@@ -24,6 +24,10 @@ export function TripForm({ busy, mode, onSubmit, onNewTrip, onCollapse }: Props)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (onCollapse) {
+      onCollapse()
+      return
+    }
     const result = buildTripRequest(draftSnapshot(useDraft.getState()))
     setErrors(result.errors)
     if (!result.request) return
@@ -68,17 +72,6 @@ export function TripForm({ busy, mode, onSubmit, onNewTrip, onCollapse }: Props)
             </span>
           }
         />
-        <div className="presets" role="group" aria-label="Quick departure times">
-          <button type="button" onClick={() => d.setDeparture(soonInput(tz), false)}>
-            Now
-          </button>
-          <button type="button" onClick={() => d.setDeparture(soonInput(tz, 2 * 3_600_000), false)}>
-            +2h
-          </button>
-          <button type="button" onClick={() => d.setDeparture(tomorrowAtInput(tz, 6))}>
-            Tomorrow 06:00
-          </button>
-        </div>
       </div>
       <div className="field">
         <label htmlFor="load">Load weight (lb)</label>
@@ -128,14 +121,15 @@ export function TripForm({ busy, mode, onSubmit, onNewTrip, onCollapse }: Props)
       )}
       <div className="form-actions">
         <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? 'Planning routes…' : mode === 'update' ? 'Update routes' : 'Plan safest route'}
+          {busy
+            ? 'Planning routes…'
+            : onCollapse
+              ? 'Done'
+              : mode === 'update'
+                ? 'Update routes'
+                : 'Plan safest route'}
         </button>
-        {mode === 'update' && onCollapse && (
-          <button type="button" className="btn-secondary" onClick={onCollapse} disabled={busy}>
-            Done
-          </button>
-        )}
-        {mode === 'update' && !onCollapse && (
+        {mode === 'update' && (
           <button type="button" className="btn-secondary" onClick={onNewTrip} disabled={busy}>
             New trip
           </button>

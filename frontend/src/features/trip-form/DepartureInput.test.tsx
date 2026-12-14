@@ -47,7 +47,7 @@ describe('DepartureInput', () => {
     expect(screen.getByText(/does not exist/)).toBeInTheDocument()
   })
 
-  it('shows values set from outside (presets, a shared link)', async () => {
+  it('shows values set from outside (a shared link, Back/Forward)', async () => {
     render(<Harness />)
     await userEvent.click(screen.getByText('preset'))
     expect(date()).toHaveValue('2026-12-13')

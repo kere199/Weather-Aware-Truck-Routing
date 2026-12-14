@@ -6,8 +6,6 @@ import {
   formatInZone,
   normalizeDateText,
   normalizeTimeText,
-  soonInput,
-  tomorrowAtInput,
   zonedInputToDate,
   zoneOffsetMs,
 } from './time'
@@ -51,17 +49,7 @@ describe('zonedInputToDate', () => {
   })
 })
 
-describe('departure presets and clock', () => {
-  const now = new Date('2026-12-12T14:02:00Z') // 08:02 CST
-  it('rounds "now" up to 5 minutes and adds offsets', () => {
-    expect(soonInput('America/Chicago', 0, now)).toBe('2026-12-12T08:05')
-    expect(soonInput('America/Chicago', 2 * 3_600_000, now)).toBe('2026-12-12T10:05')
-  })
-  it('finds tomorrow in the origin zone, not the viewer’s', () => {
-    expect(tomorrowAtInput('America/Chicago', 6, now)).toBe('2026-12-13T06:00')
-    expect(tomorrowAtInput('Asia/Bangkok', 6, now)).toBe('2026-12-13T06:00') // 21:02 there
-    expect(tomorrowAtInput('Asia/Bangkok', 6, new Date('2026-12-12T18:00:00Z'))).toBe('2026-12-14T06:00')
-  })
+describe('clock', () => {
   it('formats a 24-hour clock', () => {
     expect(formatClock('2026-12-12T14:43:00Z', 'America/Chicago')).toBe('Sat 08:43')
   })

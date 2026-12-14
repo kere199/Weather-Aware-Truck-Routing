@@ -19,13 +19,13 @@ export interface TripDraft {
 interface DraftState extends TripDraft {
   /**
    * Whether `departure` is a local time somebody chose ("leave at 08:00") or stands for an
-   * instant (the default, "Now", "+2h"). Choosing an origin in another time zone keeps the
+   * instant (the default, the next full hour). Choosing an origin in another time zone keeps the
    * former as typed and converts the latter.
    */
   departureIsLocal: boolean
   setOrigin: (place: Place | null) => void
   setDestination: (place: Place | null) => void
-  setDeparture: (value: string, isLocal?: boolean) => void
+  setDeparture: (value: string) => void
   setLoad: (value: string) => void
   setInterval: (value: IntervalMi) => void
   setHos: (value: boolean) => void
@@ -59,7 +59,7 @@ export const useDraft = create<DraftState>((set) => ({
   departureIsLocal: false,
   setOrigin: (origin) => set((s) => withOrigin(s, origin)),
   setDestination: (destination) => set({ destination }),
-  setDeparture: (departure, departureIsLocal = true) => set({ departure, departureIsLocal }),
+  setDeparture: (departure) => set({ departure, departureIsLocal: true }),
   setLoad: (load) => set({ load }),
   setInterval: (interval) => set({ interval }),
   setHos: (hos) => set({ hos }),

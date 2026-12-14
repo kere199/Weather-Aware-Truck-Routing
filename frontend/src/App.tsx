@@ -64,9 +64,12 @@ export default function App() {
           <TripForm
             busy={isPending}
             mode={plan ? 'update' : 'plan'}
-            onSubmit={session.submit}
+            onSubmit={(...trip) => {
+              setEditing(false)
+              session.submit(...trip)
+            }}
             onNewTrip={session.newTrip}
-            onCollapse={plan && !stale ? () => setEditing(false) : undefined}
+            onCollapse={plan?.complete && !stale ? () => setEditing(false) : undefined}
           />
         ) : (
           plan && <TripSummary plan={plan} onEdit={() => setEditing(true)} onNewTrip={session.newTrip} />

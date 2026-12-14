@@ -103,20 +103,6 @@ export function formatClock(iso: string | Date, timeZone: string): string {
   return `${p.weekday} ${p.hour}:${p.minute}`
 }
 
-/** `now + offset`, rounded up to the next 5 minutes, as an input value in `timeZone`. */
-export function soonInput(timeZone: string, offsetMs = 0, now: Date = new Date()): string {
-  const step = 5 * 60_000
-  return dateToZonedInput(new Date(Math.ceil((now.getTime() + offsetMs) / step) * step), timeZone)
-}
-
-/** Tomorrow at `hour`:00 in `timeZone`, as an input value. */
-export function tomorrowAtInput(timeZone: string, hour: number, now: Date = new Date()): string {
-  const today = dateToZonedInput(now, timeZone).slice(0, 10)
-  const noon = zonedInputToDate(`${today}T12:00`, timeZone)!
-  const tomorrow = dateToZonedInput(new Date(noon.getTime() + 86_400_000), timeZone).slice(0, 10)
-  return `${tomorrow}T${String(hour).padStart(2, '0')}:00`
-}
-
 /** Next full hour from `now`, as a wall-clock input value in `timeZone`. */
 export function nextFullHourInput(timeZone: string, now: Date = new Date()): string {
   const next = new Date(Math.floor(now.getTime() / 3_600_000) * 3_600_000 + 3_600_000)
