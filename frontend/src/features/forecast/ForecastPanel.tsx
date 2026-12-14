@@ -2,14 +2,13 @@ import { useEffect } from 'react'
 
 import type { Checkpoint, Heatmap, RoutePlan, TripPlan } from '../../api/types'
 import { formatDuration, timelineTicks } from '../../lib/format'
+import { isAtEnd, playbackFrom } from '../../lib/playback'
 import { truckAt } from '../../lib/routes'
 import { formatClock, zoneAbbreviation } from '../../lib/time'
 import { useUi } from '../../store/ui'
 import { RiskBadge } from '../results/RiskBadge'
 import { TripStrip } from './TripStrip'
 
-/** Forecast hours advanced per second of playback. */
-const PLAYBACK_HOURS_PER_SECOND = 3
 /** Store updates are capped (~30/s): smooth to the eye, light on React. */
 const MIN_FRAME_MS = 33
 
@@ -20,11 +19,14 @@ interface Props {
   error: string | null
 }
 
-/** Advances the playhead continuously while playing, looping at the end of the window. */
-function usePlayback(enabled: boolean) {
+/** Moves the playhead while playing; stops where the trip (or the forecast) ends. */
+function usePlayback(enabled: boolean, arrival: number) {
   const playing = useUi((s) => s.playing)
   useEffect(() => {
     if (!playing || !enabled) return
+    const { hour: start, maxHour, setHour, setPlaying } = useUi.getState()
+    const { from, to, hoursPerSecond } = playbackFrom(start, arrival, maxHour)
+    setHour(from)
     let raf = 0
     let last = performance.now()
     const tick = (now: number) => {
@@ -32,13 +34,13 @@ function usePlayback(enabled: boolean) {
       const dt = now - last
       if (dt < MIN_FRAME_MS) return
       last = now
-      const { hour, maxHour, setHour } = useUi.getState()
-      const next = hour + (Math.min(dt, 100) / 1000) * PLAYBACK_HOURS_PER_SECOND
-      setHour(next >= maxHour ? 0 : next)
+      const next = useUi.getState().hour + (Math.min(dt, 100) / 1000) * hoursPerSecond
+      setHour(Math.min(next, to))
+      if (next >= to) setPlaying(false)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [playing, enabled])
+  }, [playing, enabled, arrival])
 }
 
 /** The checkpoint the truck is at (nearest by milepost); its forecast is for the hour the truck is there. */
@@ -91,12 +93,15 @@ export function ForecastPanel({ plan, heatmap, loading, error }: Props) {
   const playing = useUi((s) => s.playing)
   const setPlaying = useUi((s) => s.setPlaying)
   const selectedId = useUi((s) => s.selectedRouteId)
-  usePlayback(Boolean(heatmap))
-
   const whole = Math.round(hour)
   const originTz = plan.inputs.origin.tz
   const frameTime = new Date(new Date(plan.frame_start).getTime() + hour * 3_600_000)
   const route = plan.routes.find((r) => r.id === selectedId)
+  const arrival = route
+    ? (new Date(route.arrival).getTime() - new Date(plan.frame_start).getTime()) / 3_600_000
+    : plan.timeline_hours
+  usePlayback(Boolean(heatmap), arrival)
+  const replay = !playing && isAtEnd(hour, arrival, plan.timeline_hours)
 
   return (
     <section className="forecast" aria-label="Forecast timeline">
@@ -105,10 +110,12 @@ export function ForecastPanel({ plan, heatmap, loading, error }: Props) {
           type="button"
           className="btn-icon"
           onClick={() => setPlaying(!playing)}
-          aria-label={playing ? 'Pause forecast animation' : 'Play forecast animation'}
+          aria-label={
+            playing ? 'Pause forecast animation' : replay ? 'Replay the trip' : 'Play forecast animation'
+          }
           disabled={!heatmap}
         >
-          {playing ? '❚❚' : '▶'}
+          {playing ? '❚❚' : replay ? '↻' : '▶'}
         </button>
         <div className="forecast__slider">
           <label htmlFor="forecast-hour" className="forecast__time">

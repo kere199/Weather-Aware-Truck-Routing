@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Marker, type MarkerDragEvent, Popup, useMap } from 'react-map-gl/maplibre'
 
 import { api } from '../../api/client'
-import type { Heatmap, Place, RoutePlan } from '../../api/types'
+import type { Heatmap, Place, RoutePlan, TripPlan } from '../../api/types'
 import { RISK_LABELS } from '../../lib/risk'
 import { labelPosition, truckAt } from '../../lib/routes'
 import { browserTimeZone } from '../../lib/time'
@@ -102,7 +102,7 @@ export function DraftPins() {
         <Marker
           longitude={origin.lon}
           latitude={origin.lat}
-          anchor="bottom"
+          anchor="center"
           draggable
           onDragEnd={move(setOrigin)}
         >
@@ -115,7 +115,7 @@ export function DraftPins() {
         <Marker
           longitude={destination.lon}
           latitude={destination.lat}
-          anchor="bottom"
+          anchor="center"
           draggable
           onDragEnd={move(setDestination)}
         >
@@ -241,22 +241,34 @@ const TRUCK_LABEL = {
   arrived: 'arrived',
 } as const
 
+const ARROW = { d: 'M14 6.5 20 20l-6-3.4L8 20z' }
+const TRUCK_ICON = {
+  not_departed: ARROW,
+  driving: ARROW,
+  stopped: { d: 'M11 9.5v9M17 9.5v9', strokeWidth: 2.6, strokeLinecap: 'round' },
+  arrived: { d: 'm8.8 14.4 3.6 3.6 7-7.6', strokeWidth: 2.6, strokeLinecap: 'round', fill: 'none' },
+} as const
+
 /**
  * The truck at the forecast playhead, gliding along the road between hourly frames. While
- * driving it is an arrow rotated to the road's heading; at a rest stop it shows a pause sign.
+ * driving it is an arrow rotated to the road's heading; at a rest stop it shows a pause sign,
+ * and at the destination a check mark.
  */
-export function Truck({ route }: { route: RoutePlan }) {
+export function Truck({ plan, route }: { plan: TripPlan; route: RoutePlan }) {
   const hour = useUi((s) => s.hour)
   const truck = truckAt(route, hour)
   if (!truck) return null
-  const [lon, lat] = truck.position
-  const parked = truck.status === 'stopped'
+  // Parked at either end it stands on the pin itself, which can be a little way off the road.
+  const { origin, destination } = plan.inputs
+  const pin = truck.status === 'arrived' ? destination : truck.mile === 0 ? origin : null
+  const [lon, lat] = pin ? [pin.lon, pin.lat] : truck.position
+  const heading = truck.status === 'driving' || truck.status === 'not_departed'
   return (
     <Marker
       longitude={lon}
       latitude={lat}
       anchor="center"
-      rotation={parked ? 0 : truck.heading}
+      rotation={heading ? truck.heading : 0}
       rotationAlignment="map"
       style={{ pointerEvents: 'none' }}
     >
@@ -267,11 +279,7 @@ export function Truck({ route }: { route: RoutePlan }) {
       >
         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
           <circle cx="14" cy="14" r="12" />
-          {parked ? (
-            <path d="M11 9.5v9M17 9.5v9" strokeWidth="2.6" strokeLinecap="round" />
-          ) : (
-            <path d="M14 6.5 20 20l-6-3.4L8 20z" />
-          )}
+          <path {...TRUCK_ICON[truck.status]} />
         </svg>
       </div>
     </Marker>

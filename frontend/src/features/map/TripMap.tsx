@@ -194,7 +194,7 @@ export default function TripMap({ plan, heatmap }: Props) {
       <DraftPins />
       {plan && <RouteLabels routes={plan.routes} />}
       {selected && <DangerPulses route={selected} />}
-      {selected && <Truck route={selected} />}
+      {plan && selected && <Truck plan={plan} route={selected} />}
       {pick && <PickPopup point={pick} onClose={() => setPick(null)} />}
 
       {focused && (

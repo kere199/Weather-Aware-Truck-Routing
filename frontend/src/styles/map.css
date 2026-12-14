@@ -50,22 +50,18 @@
   }
 }
 
-/* Origin / destination pins */
+/* Origin / destination pins, centered on their point so the truck covers them cleanly */
 .pin {
   display: grid;
   place-items: center;
   width: 26px;
   height: 26px;
   border: 2px solid #fff;
-  border-radius: 50% 50% 50% 0;
+  border-radius: 50%;
   color: #fff;
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
-  transform: rotate(-45deg);
-}
-.pin > * {
-  transform: rotate(45deg);
 }
 .pin--origin {
   background: var(--ink);
@@ -96,7 +92,7 @@
   color: #fff;
 }
 
-/* The truck at the timeline position: arrow = heading while driving, pause = rest stop */
+/* The truck at the timeline position: arrow = heading while driving, pause = rest stop, check = arrived */
 .truck {
   line-height: 0;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.4));
@@ -107,15 +103,13 @@
   stroke-width: 2.5;
 }
 .truck path {
-  fill: #fff;
   stroke: #fff;
+}
+.truck path:not([fill]) {
+  fill: #fff;
 }
 .truck--stopped circle {
   fill: var(--ink);
-}
-.truck--not_departed,
-.truck--arrived {
-  opacity: 0.6;
 }
 
 /* Pulsing ring on Severe and No-Travel checkpoints */
