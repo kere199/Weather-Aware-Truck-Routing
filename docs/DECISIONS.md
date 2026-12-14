@@ -61,7 +61,7 @@ A checkpoint whose ETA is beyond the forecast horizon, or whose known factors ar
 
 ## D8 — Recommendation adds "No Travel miles" as the first criterion
 
-Ranking by Severe miles → High miles → average risk → time says nothing about No Travel. A No-Travel segment is strictly worse than Severe, so the ranking is: No-Travel miles → forecast coverage (D19) → Severe miles → High miles → average risk → travel time. Values are rounded (0.1 mi, 0.05 risk, 1 s) before comparison. The 0.05 step for average risk equals 5 % of the route being one level higher; with a finer one, 10 Moderate miles in 2,000 decided against a route 4 hours faster. If every route contains No-Travel miles, the status is `no_safe_route` and the UI suggests a later departure.
+Ranking by Severe miles → High miles → average risk → time says nothing about No Travel. A No-Travel segment is strictly worse than Severe, so the ranking is: No-Travel miles → forecast coverage (D19) → Severe miles → High miles → average risk → travel time. Values are rounded (0.1 mi, 0.05 risk, 1 s) before comparison. The 0.05 step for average risk equals 5 % of the route being one level higher, and only full steps count; with a finer one, 10 Moderate miles in 2,000 decided against a route 4 hours faster. If every route contains No-Travel miles, the status is `no_safe_route` and the UI suggests a later departure.
 
 ## D9 — Truck ETA: truck speed cap + simplified Hours-of-Service
 
@@ -73,7 +73,7 @@ Wind is an instantaneous value, so the forecast hour **nearest** the ETA is used
 
 ## D11 — Times are shown in the local time of the place they refer to
 
-A US driver plans in local time, not in the viewer's browser zone. The backend resolves each checkpoint's, stop's, origin's and destination's IANA zone offline with `tzfpy` (memoized on a ~1 km grid). The browser formats times with `Intl` in that zone. The departure is typed as a date and a 24-hour time at the **origin**. A default or relative departure ("Now", "+2h") keeps its instant when the origin moves to another zone; a typed time stays as typed. It is converted to UTC with a two-pass offset resolution that is correct across daylight-saving transitions.
+A US driver plans in local time, not in the viewer's browser zone. The backend resolves each checkpoint's, stop's, origin's and destination's IANA zone offline with `tzfpy` (memoized on a ~1 km grid). The browser formats times with `Intl` in that zone. The departure is typed as a date and a 24-hour time at the **origin**. The default (the next full hour) keeps its instant when the origin moves to another zone; a typed time stays as typed. It is converted to UTC with a two-pass offset resolution that is correct across daylight-saving transitions.
 
 ## D12 — Routes that share roads are drawn side by side
 
@@ -95,12 +95,14 @@ Intensity tiers follow the risk thresholds, plus a "light" tier for measurable b
 
 Wind particles live in lon/lat and are advected by a bilinear sample of the hour-blended wind vector field. Direction is blended along the shorter arc, and screen speed is 1.6 px/s per mph at any zoom. Each particle draws as a streak whose length grows with speed and whose color is the wind risk band; calm air is faint gray. Lifetimes are short and randomized, with fade in and out, so the flow never shows grid artefacts.
 
-The backend sends the truck's position at every full hour and at the exact moments it departs, stops, drives on and arrives. Between those, the position is interpolated by milepost and then placed on the road geometry. The same helper drives the marker and its fading 120-mile trail. The marker is an arrow rotated to the road's heading at that milepost, computed in Web Mercator so it matches the drawn line; during a mandatory rest it shows a pause sign. An emoji truck was dropped because it cannot point in the direction of travel.
+The backend sends the truck's position at every full hour and at the exact moments it departs, stops, drives on and arrives. Between those, the position is interpolated by milepost and then placed on the road geometry. The same helper drives the marker and its fading 120-mile trail. The marker is an arrow rotated to the road's heading at that milepost, computed in Web Mercator so it matches the drawn line; during a mandatory rest it shows a pause sign, and at the destination a check mark. Pins are centered on their point, so the truck covers them cleanly at both ends. An emoji truck was dropped because it cannot point in the direction of travel.
+
+**Playback** follows the selected route from departure to arrival and stops there; pressing it again replays the trip. Short trips play slower, so the drive always takes at least 12 seconds to watch. Scrubbing past the arrival and pressing play shows the rest of the forecast.
 
 ## D16 — Multi-trip flow: edit, then update; trip in the URL
 
 Results are never re-planned automatically. Each plan costs up to 5 routing calls, and the provider allows ~40 per minute. Instead:
-- Any input change marks the results as out of date (dimmed, with a notice), and the button becomes **Update routes**.
+- Any input change marks the results as out of date (dimmed, with a notice), and the button becomes **Update routes**. With nothing changed it reads **Done** and closes the form.
 - Each successful plan is pushed to browser history as a validated query string. Refresh, shareable links and Back/Forward all work.
 - Plans seen in the session are reused for 30 minutes, keyed by the exact request; coordinates are normalized to 5 decimals so URL-restored requests match.
 - A past departure is moved to the next full hour rather than rejected, with a notice that names the new time.
@@ -117,7 +119,7 @@ Results are never re-planned automatically. Each plan costs up to 5 routing call
 
 ## D18 — Trips longer than 48 hours
 
-The slider covers at least 0–48 h. When the latest arrival is later than +48 h, the timeline stretches to that arrival (capped at 96 h, above the longest allowed trip), so playback takes every truck to its destination before looping. The corridor forecast frames and truck positions are produced for every hour of that range, and slider labels switch from every 12 h to every 24 h. Risk and ranking always use each checkpoint's own arrival time, whatever the slider range.
+The slider covers at least 0–48 h. When the latest arrival is later than +48 h, the timeline stretches to that arrival (capped at 96 h, above the longest allowed trip), so playback takes every truck to its destination. The corridor forecast frames and truck positions are produced for every hour of that range, and slider labels switch from every 12 h to every 24 h. Risk and ranking always use each checkpoint's own arrival time, whatever the slider range.
 
 ## D19 — A route without a forecast is not a safe route
 

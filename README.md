@@ -18,7 +18,7 @@ A React + Django app that helps a truck driver pick the safest route. It generat
 | Risk rules | A threshold table per weather factor plus load rules, with every boundary tested ([`domain/risk.py`](backend/domain/risk.py)) |
 | Recommendation | Fewest No-Travel → Severe → High miles → lowest average risk → shortest time (routes with too little forecast data rank below verified ones). Stated decision-first: *“Take Route A. It avoids 22 mi of Severe wind on Route B (miles 140–162, Sat 06:00–08:00 CST) and is 12m slower than Route B.”* When the pick is not the fastest route, the sentence explains it against the fastest one. Pairwise comparisons are behind “How routes are ranked” |
 | Map | All three routes, labelled A/B/C and drawn **side by side where they share a road**; the selected route colored by risk; checkpoints with ETA (in **local time** at that point), weather and risk; rest stops; pulsing Severe/No-Travel markers; route cards with miles per risk level (hovering a card highlights its line on the map) |
-| Heatmap + 0–48 h slider | Corridor grid × hourly frames for 0–48 h (extended to the arrival for longer trips), prefetched in one request. Rendered as a smooth forecast field that **blends between hours** during playback, with **animated rain and snow** (intensity tiers follow the risk thresholds, slanted by the forecast wind) and **wind flow** (streaks advected by the forecast wind field; length = speed, color = wind risk band). Low risk is left clear, so only weather that matters is shaded; cells **without a forecast are hatched**, so a gap never looks like calm weather. A truck glides along the selected route, leaving a fading trail, to where it will be at that time |
+| Heatmap + 0–48 h slider | Corridor grid × hourly frames for 0–48 h (extended to the arrival for longer trips), prefetched in one request. Rendered as a smooth forecast field that **blends between hours** during playback, with **animated rain and snow** (intensity tiers follow the risk thresholds, slanted by the forecast wind) and **wind flow** (streaks advected by the forecast wind field; length = speed, color = wind risk band). Low risk is left clear, so only weather that matters is shaded; cells **without a forecast are hatched**, so a gap never looks like calm weather. A truck glides along the selected route, leaving a fading trail, to where it will be at that time. Play follows it from departure to arrival |
 
 **Planning several trips.** Results follow an edit-then-update model:
 - Changing any input (places, departure, load, interval, rest stops) dims the current results and labels them as out of date until you click **Update routes**. Nothing re-plans on every keystroke, which would burn provider quota.
@@ -92,7 +92,7 @@ Routes are ranked lexicographically by:
 2. **Forecast coverage**: routes with more than 10 % of their length lacking a forecast come after the others
 3. Severe miles
 4. High miles
-5. Distance-weighted average risk (Low = 0 … No Travel = 4), compared in steps of 0.05 so that a few Moderate miles on a long trip do not cost hours
+5. Distance-weighted average risk (Low = 0 … No Travel = 4), compared in full steps of 0.05 so that a few Moderate miles on a long trip do not cost hours
 6. Total travel time, including stops
 
 Miles per level come from each checkpoint's **represented segment**: the road from the midpoint with the previous checkpoint to the midpoint with the next. The segments tile the route exactly, so the miles always sum to the route length; a property test checks this. Values are rounded before comparison so float noise never decides. If every route crosses No-Travel conditions, the app says so and suggests a later departure.
@@ -159,7 +159,7 @@ Production-like run (the real Docker image + Redis): `make docker`, then open ht
 ## Tests & quality
 
 ```bash
-make test    # backend: 179 tests (pytest + Hypothesis), frontend: 76 (Vitest + Testing Library)
+make test    # backend: 181 tests (pytest + Hypothesis), frontend: 80 (Vitest + Testing Library)
 make lint    # ruff, ruff format, mypy --strict, oxlint, prettier, tsc --strict
 ```
 

@@ -15,8 +15,8 @@ from enum import StrEnum
 
 from .models import RouteStats
 
-# Average risk is compared in steps of 0.05, i.e. 5% of the route one level higher. Smaller
-# differences are within forecast error and leave the decision to travel time.
+# Average risk is compared in full steps of 0.05, i.e. 5% of the route one level higher. Less
+# than that is within forecast error and leaves the decision to travel time.
 AVG_RISK_STEP = 0.05
 
 
@@ -48,7 +48,8 @@ def fmt_duration(seconds: float) -> str:
 def _avg_risk_step(stats: RouteStats) -> float:
     if stats.avg_risk is None:
         return math.inf
-    return round(round(stats.avg_risk / AVG_RISK_STEP) * AVG_RISK_STEP, 2)
+    steps = math.floor(round(stats.avg_risk / AVG_RISK_STEP, 6))  # rounding absorbs float noise
+    return round(steps * AVG_RISK_STEP, 2)
 
 
 # Ordered: earlier criteria dominate later ones. Values are rounded so float noise never

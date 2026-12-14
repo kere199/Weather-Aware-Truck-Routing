@@ -216,7 +216,15 @@ def test_provider_rate_limit_is_503_with_retry_after(api: APIClient) -> None:
         res = plan(api)
     assert res.status_code == 503
     assert res["Retry-After"] == "30"
+    assert "try again in about 30 seconds" in res.json()["error"]["message"]
     assert res.json()["error"]["code"] == "upstream_busy"
+
+
+def test_long_waits_are_given_in_hours(api: APIClient) -> None:
+    routing = FakeRouting(fail_with=UpstreamRateLimited("routing", 11_845))
+    with override_providers(fake_providers(routing=routing)):
+        message = plan(api).json()["error"]["message"]
+    assert "in about 4 hours" in message
 
 
 def test_client_rate_limit_is_429(

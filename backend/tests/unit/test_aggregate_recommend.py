@@ -130,6 +130,13 @@ def test_negligible_risk_difference_leaves_the_decision_to_time() -> None:
     assert recommend([("A", slow), ("B", fast)]).route_id == "B"
 
 
+def test_less_than_one_step_of_average_risk_is_not_a_reason_to_drive_longer() -> None:
+    short_moderate_stretch = stats(moderate=4, low=96, hours=15)  # average 0.04
+    assert recommend([("A", stats(hours=16)), ("B", short_moderate_stretch)]).route_id == "B"
+    longer = stats(moderate=5, low=95, hours=15)  # average 0.05: a full step
+    assert recommend([("A", stats(hours=16)), ("B", longer)]).route_id == "A"
+
+
 def test_explanation_names_deciding_criterion_and_time_tradeoff() -> None:
     rec = recommend([("A", stats(severe=38, hours=10)), ("B", stats(hours=10.2))])
     assert rec.route_id == "B"

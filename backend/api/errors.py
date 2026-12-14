@@ -4,6 +4,7 @@ Unexpected exceptions never leak stack traces or upstream bodies to clients.
 """
 
 import logging
+import math
 from typing import Any
 
 from django.core.exceptions import RequestDataTooBig
@@ -21,6 +22,14 @@ from integrations.errors import (
 from services.errors import NoRouteFound, PlanNotFound, RouteTooLong, ServiceError
 
 logger = logging.getLogger(__name__)
+
+
+def _wait(seconds: int) -> str:
+    """ "30 seconds", "5 minutes", "4 hours": rounded up, since retrying early is pointless."""
+    for size, unit in ((3600, "hour"), (60, "minute")):
+        if seconds > size:
+            return f"{math.ceil(seconds / size)} {unit}s"
+    return f"{seconds} seconds"
 
 
 def _envelope(
@@ -49,12 +58,12 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | Non
         return _envelope(exc.code, exc.message, http_status, exc.details)
 
     if isinstance(exc, UpstreamRateLimited):
-        retry = str(exc.retry_after_s or 60)
+        retry = exc.retry_after_s or 60
         return _envelope(
             "upstream_busy",
-            f"The {exc.service} service is busy. Please retry in about {retry} seconds.",
+            f"The {exc.service} service is busy. Please try again in about {_wait(retry)}.",
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            headers={"Retry-After": retry},
+            headers={"Retry-After": str(retry)},
         )
     if isinstance(exc, UpstreamRejected):
         return _envelope("upstream_rejected", exc.message, status.HTTP_422_UNPROCESSABLE_ENTITY)
@@ -93,7 +102,7 @@ def exception_handler(exc: Exception, context: dict[str, Any]) -> Response | Non
         wait = int(getattr(exc, "wait", None) or 60)
         return _envelope(
             "rate_limited",
-            f"Too many requests. Please retry in {wait} seconds.",
+            f"Too many requests. Please try again in {_wait(wait)}.",
             status.HTTP_429_TOO_MANY_REQUESTS,
             headers={"Retry-After": str(wait)},
         )
